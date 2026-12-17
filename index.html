@@ -61,7 +61,8 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .empty{padding:20px 4px;color:var(--body);font-size:15px}
 .mnav{display:none}
 .mapwrap{position:relative}
-.tip{display:none;color:#D71920;font-size:14px;font-weight:700;margin:8px 2px 0}
+.tip{display:none;color:#D71920;font-size:12px;font-weight:700;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map.zooming svg{opacity:0}
 @media (pointer:coarse){.tip{display:block}}
 @media (pointer:coarse){#map,#map *{touch-action:pan-y!important}}
 @media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:62vh;height:62svh}.panel{height:auto}.list{max-height:none;overflow:visible}
@@ -149,7 +150,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
   <select id="reg" aria-label="지역"><option value="">전국</option></select>
  </div>
  <section class="main">
-  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div><p class="tip">지도는 두 손가락으로 움직여 주세요. 한 손가락은 화면 스크롤입니다.</p></div>
+  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div><p class="tip">지도 이동·확대는 두 손가락, 한 손가락은 화면 스크롤</p></div>
   <aside class="panel">
    <div id="detail"></div>
    <div class="cnt" id="cnt"></div>
@@ -260,9 +261,13 @@ function kakaoEngine(){
   const K=kakao.maps;
   const map=new K.Map($('#map'),{center:new K.LatLng(36.3,127.8),level:13});
   map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  const zel=$('#map');let zt=0;const zon=()=>{clearTimeout(zt);zel.classList.add('zooming')},zoff=()=>{clearTimeout(zt);zt=setTimeout(()=>zel.classList.remove('zooming'),120)};
+  K.event.addListener(map,'zoom_start',zon);K.event.addListener(map,'idle',zoff);
   if(coarse()){
     map.setDraggable(false);
     const el=$('#map');let c=null;
+    el.addEventListener('touchstart',e=>{if(e.touches.length===2)zon()},{passive:true});
+    el.addEventListener('touchend',e=>{if(e.touches.length===0)zoff()},{passive:true});
     const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
     el.addEventListener('touchstart',e=>{c=e.touches.length===2?mid(e.touches):null;if(e.touches.length===1)t1=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
     el.addEventListener('touchmove',e=>{

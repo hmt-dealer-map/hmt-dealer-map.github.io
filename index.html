@@ -63,9 +63,9 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
 #map.mid{--k:.85}#map.far{--k:.7}
-.mk.m4S{width:20px;height:20px;background:var(--c4S);border:3px solid var(--c4Sl)}
-.mk.mD{width:15px;height:15px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:13px;height:13px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.mk.m4S{width:14px;height:14px;background:var(--c4S);border:2px solid var(--c4Sl)}
+.mk.mD{width:14px;height:14px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mS{width:12px;height:12px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .mk.on{outline:3px solid var(--red);outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
@@ -216,7 +216,7 @@ function leafletEngine(){
   const map=L.map('map',{zoomControl:true}).setView([36.3,127.8],7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   const layer=L.layerGroup().addTo(map);
-  const SZ={'4S':20,'딜러':15,'서비스':15};
+  const SZ={'4S':14,'딜러':14,'서비스':14};
   $('#mapsrc').textContent='배경 지도: © OpenStreetMap contributors';
   return{
     set(list){layer.clearLayers();for(const s of list){const w=SZ[s.t];L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:markerEl(s),iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:TYM[s.t].z*1000,keyboard:false}).addTo(layer)}},

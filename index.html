@@ -211,7 +211,7 @@ function kakaoEngine(){
   return{
     set(list){ovs.forEach(o=>o.setMap(null));ovs=list.map(s=>{const o=new K.CustomOverlay({position:new K.LatLng(s.lat,s.lng),content:markerEl(s),zIndex:TYM[s.t].z,clickable:true});o.setMap(map);return o})},
     focus(s){if(map.getLevel()>4)map.setLevel(4);map.panTo(new K.LatLng(s.lat,s.lng))},
-    fit(list){if(!list.length)return;const b=new K.LatLngBounds();list.forEach(s=>b.extend(new K.LatLng(s.lat,s.lng)));map.setBounds(b,36,36,36,36)},
+    fit(list){if(!list.length)return;const b=new K.LatLngBounds();list.forEach(s=>b.extend(new K.LatLng(s.lat,s.lng)));map.setBounds(b,36,36,36,36);if(list.length>20&&map.getLevel()>12&&$('#map').clientWidth>=600)map.setLevel(12)},
     resize(){map.relayout()},
     regions(R){
       const line=(p,w,o)=>new K.Polyline({path:p.map(([a,b])=>new K.LatLng(a,b)),strokeWeight:w,strokeColor:BL,strokeOpacity:o});
@@ -219,7 +219,7 @@ function kakaoEngine(){
       const sgg=R.sgg.map(p=>line(p,1,.4));
       const lab=Object.entries(R.labels).map(([n,ll])=>{const el=document.createElement('span');el.className='rl';el.textContent=n;return new K.CustomOverlay({position:new K.LatLng(ll[0],ll[1]),content:el,zIndex:0})});
       let sOn=null,lOn=null;
-      const upd=()=>{const lv=map.getLevel(),s=lv<=10,l=lv>=10;if(s!==sOn){sgg.forEach(x=>x.setMap(s?map:null));sOn=s}if(l!==lOn){lab.forEach(x=>x.setMap(l?map:null));lOn=l}};
+      const upd=()=>{const lv=map.getLevel(),s=lv<=10&&lv>=5,l=lv>=10;if(s!==sOn){sgg.forEach(x=>x.setMap(s?map:null));sOn=s}if(l!==lOn){lab.forEach(x=>x.setMap(l?map:null));lOn=l}};
       K.event.addListener(map,'zoom_changed',upd);upd();
     }
   };

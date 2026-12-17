@@ -14,7 +14,7 @@
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
-:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#0A2D82;--cS:#16A34A}
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#0A2D82;--cS:#4DBA74}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
@@ -61,10 +61,11 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .empty{padding:20px 4px;color:var(--body);font-size:15px}
 @media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:58vh;height:58svh}.panel{height:auto}.list{max-height:60vh;max-height:60svh}}
 
-.mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box}
+.mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
+#map.mid{--k:.85}#map.far{--k:.7}
 .mk.m4S{width:20px;height:20px;background:var(--c4S);border:3px solid var(--c4Sl)}
 .mk.mD{width:15px;height:15px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:13px;height:13px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.mk.mS{width:13px;height:13px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .mk.on{outline:3px solid var(--red);outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
@@ -180,7 +181,7 @@ function regionLayer(P,R){
   let seq=0;
   async function upd(){
     const my=++seq,lv=P.level(),B=P.bounds();
-    const deep=lv<=6;
+    const deep=lv<=6,mp=document.getElementById('map');mp.classList.toggle('far',lv>=11);mp.classList.toggle('mid',lv>=8&&lv<=10);
     sido.forEach(x=>x.show(!deep));
     sidoL.forEach(x=>x.show(lv>=10));
     sgg.forEach(x=>x.show(lv<=10&&!deep));

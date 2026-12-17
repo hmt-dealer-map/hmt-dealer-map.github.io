@@ -2,7 +2,7 @@ name: 딜러 목록 확인 및 지도 배포
 
 on:
   schedule:
-    - cron: "17 21 * * *"   # 매일 06:17 (한국시간)
+    - cron: "27 14 * * 0"   # 매주 일요일 23:27 (한국시간)
   workflow_dispatch:         # Actions 화면의 "Run workflow" 버튼으로 즉시 실행
   push:
     branches: [main]         # 파일을 고치면 지도에 바로 반영

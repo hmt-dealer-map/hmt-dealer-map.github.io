@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>야마하 딜러·서비스점 지도</title>
-<meta name="description" content="야마하 공식 딜러점·4S 딜러·서비스점 위치 지도 (매일 자동 확인)">
+<meta name="description" content="야마하 공식 딜러점·4S 딜러·서비스점 위치 지도 (매주 자동 확인)">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -148,7 +148,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
  <section class="sec">
   <h2>변경 이력</h2>
-  <p class="note">매일 아침 야마하 공식 홈페이지의 딜러/서비스점 목록을 자동으로 확인해, 신규·폐점·정보 변경이 있으면 지도에 반영하고 여기에 기록합니다.</p>
+  <p class="note">매주 일요일 밤 야마하 공식 홈페이지의 딜러/서비스점 목록을 자동으로 확인해, 신규·폐점·정보 변경이 있으면 지도에 반영하고 여기에 기록합니다.</p>
   <ol class="log" id="log"></ol>
  </section>
 
@@ -266,10 +266,10 @@ async function initMap(){
 
 function header(){
   const c=k=>S.filter(s=>s.t===k).length;
-  $('#chk').innerHTML=`마지막 확인 <b>${esc(D.checked||D.asOf||'-')}</b> · 매일 아침 자동 확인`;
+  $('#chk').innerHTML=`마지막 확인 <b>${esc(D.checked||D.asOf||'-')}</b> · 매주 일요일 밤 자동 확인`;
   $('#kpis').innerHTML=[['전체',S.length],['4S 딜러',c('4S')],['딜러점',c('딜러')],['서비스점',c('서비스')]].map(([l,n])=>`<span><b>${n}</b>${esc(l)}</span>`).join('');
   const t=Date.parse(String(D.checked||'').replace(' ','T')+':00+09:00');
-  if(t&&Date.now()-t>3*864e5){const w=$('#warn');w.textContent='자동 확인이 3일 넘게 멈춰 있습니다. 지도 정보가 최신이 아닐 수 있으니 관리자에게 알려 주세요.';w.style.display='block'}
+  if(t&&Date.now()-t>9*864e5){const w=$('#warn');w.textContent='자동 확인이 1주일 넘게 멈춰 있습니다. 지도 정보가 최신이 아닐 수 있으니 관리자에게 알려 주세요.';w.style.display='block'}
 }
 function chips(){
   $('#chips').innerHTML=TY.map(t=>`<button class="chip" data-k="${esc(t.k)}" aria-pressed="${st.on.has(t.k)}"><span class="sw s${t.c}"></span>${esc(t.l)} ${S.filter(s=>s.t===t.k).length}</button>`).join('');

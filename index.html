@@ -81,9 +81,9 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .mk{display:block;position:relative;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
 #map.mid{--k:.9}.mk::after{content:'';position:absolute;inset:-8px}#map.far{--k:.78}
-.mk.m4S{width:18px;height:18px;background:var(--c4S);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mD{width:18px;height:18px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:15px;height:15px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(90,70,0,.7)}
+.mk.m4S{width:16px;height:16px;background:var(--c4S);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mD{width:16px;height:16px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mS{width:13px;height:13px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(90,70,0,.7)}
 .mk.on{outline:3px solid #25282B;outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
@@ -241,7 +241,7 @@ function leafletEngine(){
   if(coarse()){let t1=null;$('#map').addEventListener('touchstart',e=>{t1=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$('#map').addEventListener('touchmove',e=>{if(e.touches.length===1&&t1&&Math.abs(e.touches[0].clientY-t1[1])>12)hint()},{passive:true})}
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   const layer=L.layerGroup().addTo(map);
-  const SZ={'4S':18,'딜러':18,'서비스':18};
+  const SZ={'4S':16,'딜러':16,'서비스':16};
   $('#mapsrc').textContent='배경 지도: © OpenStreetMap contributors';
   return{
     set(list){layer.clearLayers();for(const s of list){const w=SZ[s.t];L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:markerEl(s),iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:TYM[s.t].z*1000,keyboard:false}).addTo(layer)}},

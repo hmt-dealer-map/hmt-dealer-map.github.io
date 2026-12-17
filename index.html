@@ -66,6 +66,8 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .mk.mS{width:11px;height:11px;background:var(--cS);border:1.5px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .mk.on{outline:3px solid var(--red);outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
+.rl{display:inline-block;white-space:nowrap;font-weight:800;font-size:15px;line-height:1;color:#1E4FA8;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.leaflet-marker-icon .rl{transform:translate(-50%,-50%)}
 .leaflet-marker-icon .mk.mS{margin:2px}
 
 .card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px;position:relative}
@@ -164,6 +166,7 @@ const TY=[{k:'4S',c:'4S',l:'4S 딜러',z:3},{k:'딜러',c:'D',l:'딜러점',z:2}
 const TYM=Object.fromEntries(TY.map(t=>[t.k,t]));
 const st={on:new Set(TY.map(t=>t.k)),q:'',reg:'',sel:null};
 let S=[],D={},M=null;
+const BL='#2F6FDB';
 const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const telh=s=>'tel:'+String(s).replace(/[^0-9+]/g,'');
 const ord=s=>REG.indexOf(s.r)*1000+TY.findIndex(t=>t.k===s.t)*100;
@@ -189,7 +192,14 @@ function leafletEngine(){
     set(list){layer.clearLayers();for(const s of list){const w=SZ[s.t];L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:markerEl(s),iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:TYM[s.t].z*1000,keyboard:false}).addTo(layer)}},
     focus(s){map.setView([s.lat,s.lng],Math.max(map.getZoom(),15))},
     fit(list){if(list.length)map.fitBounds(L.latLngBounds(list.map(s=>[s.lat,s.lng])),{padding:[36,36],maxZoom:14})},
-    resize(){map.invalidateSize()}
+    resize(){map.invalidateSize()},
+    regions(R){
+      const sido=L.layerGroup(R.sido.map(p=>L.polyline(p,{color:BL,weight:2,opacity:.75,interactive:false}))).addTo(map);
+      const sgg=L.layerGroup(R.sgg.map(p=>L.polyline(p,{color:BL,weight:1,opacity:.4,interactive:false})));
+      const lab=L.layerGroup(Object.entries(R.labels).map(([n,ll])=>L.marker(ll,{icon:L.divIcon({className:'',html:'<span class="rl">'+esc(n)+'</span>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-5000})));
+      const upd=()=>{const z=map.getZoom();z>=9?sgg.addTo(map):sgg.remove();z<=9?lab.addTo(map):lab.remove()};
+      map.on('zoomend',upd);upd();
+    }
   };
 }
 function kakaoEngine(){
@@ -202,7 +212,16 @@ function kakaoEngine(){
     set(list){ovs.forEach(o=>o.setMap(null));ovs=list.map(s=>{const o=new K.CustomOverlay({position:new K.LatLng(s.lat,s.lng),content:markerEl(s),zIndex:TYM[s.t].z,clickable:true});o.setMap(map);return o})},
     focus(s){if(map.getLevel()>4)map.setLevel(4);map.panTo(new K.LatLng(s.lat,s.lng))},
     fit(list){if(!list.length)return;const b=new K.LatLngBounds();list.forEach(s=>b.extend(new K.LatLng(s.lat,s.lng)));map.setBounds(b,36,36,36,36)},
-    resize(){map.relayout()}
+    resize(){map.relayout()},
+    regions(R){
+      const line=(p,w,o)=>new K.Polyline({path:p.map(([a,b])=>new K.LatLng(a,b)),strokeWeight:w,strokeColor:BL,strokeOpacity:o});
+      R.sido.forEach(p=>line(p,2,.75).setMap(map));
+      const sgg=R.sgg.map(p=>line(p,1,.4));
+      const lab=Object.entries(R.labels).map(([n,ll])=>{const el=document.createElement('span');el.className='rl';el.textContent=n;return new K.CustomOverlay({position:new K.LatLng(ll[0],ll[1]),content:el,zIndex:0})});
+      let sOn=null,lOn=null;
+      const upd=()=>{const lv=map.getLevel(),s=lv<=10,l=lv>=10;if(s!==sOn){sgg.forEach(x=>x.setMap(s?map:null));sOn=s}if(l!==lOn){lab.forEach(x=>x.setMap(l?map:null));lOn=l}};
+      K.event.addListener(map,'zoom_changed',upd);upd();
+    }
   };
 }
 async function initMap(){
@@ -289,6 +308,7 @@ fetch('data/dealers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.sta
   D=d;S=d.stores||[];
   header();chips();regions();list();bars();logs();
   M=await initMap();points();M.fit(S.filter(hasPos));
+  fetch('data/regions.json').then(r=>r.json()).then(R=>M.regions(R)).catch(e=>console.warn('경계선을 불러오지 못했습니다',e));
 }).catch(e=>{$('#chk').textContent='데이터를 불러오지 못했습니다 ('+e.message+'). 잠시 후 새로고침해 주세요.'});
 }
 </script>

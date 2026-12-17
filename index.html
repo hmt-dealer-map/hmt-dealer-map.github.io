@@ -59,7 +59,20 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .list button[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--red)}
 .list .nm{font-weight:700;font-size:16px}.list .sub{grid-column:2;font-size:14px;color:var(--body)}
 .empty{padding:20px 4px;color:var(--body);font-size:15px}
-@media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:58vh;height:58svh}.panel{height:auto}.list{max-height:60vh;max-height:60svh}}
+.mnav{display:none}
+@media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:62vh;height:62svh}.panel{height:auto}.list{max-height:none;overflow:visible}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .top{padding:12px 0 10px}.bar{display:none}.kpis{margin-top:6px}
+ .mnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .mnav button{height:58px;border:0;background:none;font-size:16px;font-weight:700;color:var(--body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .mnav button small{font-size:12px;font-weight:400}
+ .mnav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+ body[data-view=map] .cnt,body[data-view=map] .list{display:none}
+ body[data-view=list] #map,body[data-view=list] #detail{display:none}
+ body[data-view=stats] .ctl,body[data-view=stats] .main{display:none}
+ body:not([data-view=stats]) .sec{display:none}
+ body[data-view=stats] .sec:first-of-type{padding-top:16px}
+}
 
 .mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
 #map.mid{--k:.85}#map.far{--k:.7}
@@ -108,7 +121,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 @media (max-width:600px){.log>li{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body data-view="map">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fade" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".32" intercept=".68"/><feFuncG type="linear" slope=".32" intercept=".68"/><feFuncB type="linear" slope=".32" intercept=".68"/></feComponentTransfer></filter></svg>
 <header class="top">
  <div class="wrap">
@@ -159,6 +172,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
   <span>만든이: 박*홍</span>
  </footer>
 </main>
+<nav class="mnav" aria-label="화면 전환"><button data-v="map" aria-current="true">지도</button><button data-v="list">목록<small id="ncnt"></small></button><button data-v="stats">지역별·변경이력</button></nav>
 
 <script src="config.js"></script>
 <script src="lib/leaflet.js"></script>
@@ -282,7 +296,7 @@ function regions(){
 }
 function list(){
   const vis=visible().filter(s=>!st.reg||s.r===st.reg).sort((a,b)=>ord(a)-ord(b)||a.n.localeCompare(b.n,'ko'));
-  $('#cnt').textContent=`${st.reg||'전국'} · ${vis.length}곳`;
+  $('#cnt').textContent=`${st.reg||'전국'} · ${vis.length}곳`;const nc=document.getElementById('ncnt');if(nc)nc.textContent=vis.length+'곳';
   $('#list').innerHTML=vis.length?vis.map(s=>`<li><button data-id="${s.id}" aria-current="${s.id===st.sel}"><span class="sw s${TYM[s.t].c}"></span><span class="nm">${esc(s.n)}</span><span class="sub">${esc(s.r)} ${esc(s.sggnm)} · ${esc(s.tel||s.mob||'-')}</span></button></li>`).join(''):'<li class="empty">조건에 맞는 점포가 없습니다.</li>';
 }
 function detail(){
@@ -313,11 +327,13 @@ function logs(){
 }
 function points(){if(M)M.set(visible().filter(hasPos))}
 function marks(){document.querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',+e.dataset.id===st.sel))}
+const mob=()=>matchMedia('(max-width:860px)').matches;
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('.mnav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));scrollTo(0,0);if(v==='map'&&M)setTimeout(()=>M.resize(),30)}
 function select(id,zoomTo){
   st.sel=id;detail();marks();
   document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.id===id)));
   const s=S.find(x=>x.id===id);
-  if(zoomTo&&s&&hasPos(s)&&M){M.focus(s);if(matchMedia('(max-width:860px)').matches)$('#map').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(zoomTo&&s&&hasPos(s)&&M){if(mob()){setView('map');setTimeout(()=>{M.resize();M.focus(s)},60)}else M.focus(s)}
   else if(!zoomTo&&matchMedia('(max-width:860px)').matches)$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function fitRegion(){if(!M)return;const a=S.filter(s=>(!st.reg||s.r===st.reg)&&match(s)&&hasPos(s));M.fit(a.length?a:S.filter(hasPos))}
@@ -327,7 +343,8 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();refresh()});
 $('#reg').addEventListener('change',e=>{st.reg=e.target.value;list();fitRegion()});
 $('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)select(+b.dataset.id,true)});
-$('#bars').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;st.reg=b.dataset.r;$('#reg').value=st.reg;list();fitRegion();$('#map').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#bars').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;st.reg=b.dataset.r;$('#reg').value=st.reg;list();if(mob()){setView('map');setTimeout(()=>{M&&M.resize();fitRegion()},60)}else{fitRegion();$('#map').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.querySelector('.mnav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setView(b.dataset.v)});
 $('#detail').addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){st.sel=null;detail();marks();list();return}
   const c=e.target.closest('[data-copy]');if(c){const s=S.find(x=>x.id===st.sel);navigator.clipboard?.writeText(s.a).then(()=>{c.textContent='복사됨'},()=>{c.textContent='복사 안 됨'})}

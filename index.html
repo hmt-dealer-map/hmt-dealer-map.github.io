@@ -50,7 +50,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 #map{height:min(72vh,720px);border-radius:6px;background:#FFFFFF;z-index:0}
-#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{opacity:.42!important}
+#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{opacity:.34!important}
 .panel{display:flex;flex-direction:column;height:min(72vh,720px)}
 .cnt{font-size:14px;color:var(--body);padding:8px 2px;border-bottom:1px solid var(--line)}
 .list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
@@ -176,21 +176,22 @@ function regionLayer(P,R){
   const sggL=R.sggLabels.map(([a,b,n])=>({a,b,h:P.label(a,b,esc(n),'rl2')}));
   const emd={};
   const inB=(a,b,B)=>a>=B[0]&&a<=B[2]&&b>=B[1]&&b<=B[3];
-  const load=g=>emd[g]||(emd[g]=fetch('data/emd/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>({lines:d.lines.map(p=>P.line(p,1,.75)),labels:d.labels.map(([a,b,n,s])=>({a,b,h:P.label(a,b,'<small>'+esc(s)+'</small>'+esc(n),'rl3')}))})).catch(()=>({lines:[],labels:[]})));
+  const load=g=>emd[g]||(emd[g]=fetch('data/emd/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>({lines:d.lines.map(p=>P.line(p,1,.75)),sgg:(d.sgg||[]).map(p=>P.line(p,1.8,.9)),out:(d.out||[]).map(p=>P.line(p,2.5,.95)),labels:d.labels.map(([a,b,n,s])=>({a,b,h:P.label(a,b,'<small>'+esc(s)+'</small>'+esc(n),'rl3')}))})).catch(()=>({lines:[],labels:[]})));
   let seq=0;
   async function upd(){
     const my=++seq,lv=P.level(),B=P.bounds();
-    sido.forEach(x=>x.show(true));
+    const deep=lv<=6;
+    sido.forEach(x=>x.show(!deep));
     sidoL.forEach(x=>x.show(lv>=10));
-    sgg.forEach(x=>x.show(lv<=10));
-    sggL.forEach(x=>x.h.show(lv<=9&&lv>=6&&inB(x.a,x.b,B)));
+    sgg.forEach(x=>x.show(lv<=10&&!deep));
+    sggL.forEach(x=>x.h.show(lv<=9&&lv>=7&&inB(x.a,x.b,B)));
     const want=lv<=6?Object.keys(R.bbox).filter(g=>{const[s,w,n,e]=R.bbox[g];return!(n<B[0]||s>B[2]||e<B[1]||w>B[3])}):[];
     want.forEach(load);
     for(const g of Object.keys(emd)){
       const d=await emd[g];if(my!==seq)return;
       const on=want.includes(g);
-      d.lines.forEach(x=>x.show(on));
-      d.labels.forEach(x=>x.h.show(on&&lv<=5&&inB(x.a,x.b,B)));
+      d.lines.forEach(x=>x.show(on));d.sgg.forEach(x=>x.show(on));d.out.forEach(x=>x.show(on));
+      d.labels.forEach(x=>x.h.show(on&&inB(x.a,x.b,B)));
     }
   }
   P.onIdle(upd);upd();

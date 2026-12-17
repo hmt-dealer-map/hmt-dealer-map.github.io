@@ -14,7 +14,7 @@
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
-:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#F26B1D;--ybl:#0A2D82;--cS:#4DBA74}
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#D71920;--cD:#1FA055;--ybl:#0A2D82;--cS:#FFC20E;--cSl:#7A5A00}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
@@ -44,9 +44,9 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 @media (max-width:860px){.ctl{grid-template-columns:1fr 1fr}.ctl #q,.ctl #reg{grid-column:1/-1}.chips{grid-column:1/-1}.chip{flex:1;justify-content:center;padding:0 8px}}
 
 .sw{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%}
-.sw.s4S{background:var(--c4S);box-shadow:inset 0 0 0 2px var(--c4Sl)}
+.sw.s4S{background:var(--c4S)}
 .sw.sD{background:var(--cD)}
-.sw.sS{background:var(--cS);border-radius:2px;transform:rotate(45deg) scale(.8)}
+.sw.sS{background:var(--cS);box-shadow:inset 0 0 0 1.5px var(--cSl);border-radius:2px;transform:rotate(45deg) scale(.8)}
 
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 #map{height:min(72vh,720px);border-radius:6px;background:#FFFFFF;z-index:0}
@@ -63,10 +63,10 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
 #map.mid{--k:.85}#map.far{--k:.7}
-.mk.m4S{width:14px;height:14px;background:var(--c4S);border:2px solid var(--c4Sl)}
+.mk.m4S{width:14px;height:14px;background:var(--c4S);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 .mk.mD{width:14px;height:14px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:12px;height:12px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(0,0,0,.4)}
-.mk.on{outline:3px solid var(--red);outline-offset:3px}
+.mk.mS{width:12px;height:12px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(90,70,0,.7)}
+.mk.on{outline:3px solid #25282B;outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .rl1{font-size:16px;font-weight:800}.rl2{font-size:14px;font-weight:700}.rl3{font-size:13px;font-weight:700}.rl3 small{display:block;font-size:11px;font-weight:700;opacity:.85}
@@ -95,7 +95,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .row .tr{display:flex;height:20px}.row .tr i{display:block;height:100%}.row .tr i+i{margin-left:2px}
 .row .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .row .n small{font-weight:400;color:var(--body);font-size:13px}
-.b4S{background:var(--c4S);box-shadow:inset 0 0 0 1px var(--c4Sl)}.bD{background:var(--cD)}.bS{background:var(--cS)}
+.b4S{background:var(--c4S)}.bD{background:var(--cD)}.bS{background:var(--cS);box-shadow:inset 0 0 0 1px var(--cSl)}
 .bkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px;color:var(--body)}
 .bkey span{display:inline-flex;align-items:center;gap:6px}.bkey i{width:14px;height:10px;display:inline-block}
 .log{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
@@ -171,7 +171,7 @@ const TY=[{k:'4S',c:'4S',l:'4S 딜러',z:3},{k:'딜러',c:'D',l:'딜러점',z:2}
 const TYM=Object.fromEntries(TY.map(t=>[t.k,t]));
 const st={on:new Set(TY.map(t=>t.k)),q:'',reg:'',sel:null};
 let S=[],D={},M=null;
-const BL='#1A56C4';
+const BL='#9AA0A6';
 const tog=fn=>{let on=false;return{show(v){v=!!v;if(v!==on){on=v;fn(v)}}}};
 function regionLayer(P,R){
   const sido=R.sido.map(p=>P.line(p,1.8,.9)),sgg=R.sgg.map(p=>P.line(p,1.1,.85));

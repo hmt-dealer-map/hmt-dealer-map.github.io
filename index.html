@@ -61,8 +61,8 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .empty{padding:20px 4px;color:var(--body);font-size:15px}
 .mnav{display:none}
 .mapwrap{position:relative}
-#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(37,40,43,.55);color:#fff;font-size:17px;font-weight:700;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:500}
-#hint.on{opacity:1}
+.tip{display:none;color:#D71920;font-size:14px;font-weight:700;margin:8px 2px 0}
+@media (pointer:coarse){.tip{display:block}}
 @media (pointer:coarse){#map,#map *{touch-action:pan-y!important}}
 @media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:62vh;height:62svh}.panel{height:auto}.list{max-height:none;overflow:visible}
  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -78,17 +78,17 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
  body[data-view=stats] .sec:first-of-type{padding-top:16px}
 }
 
-.mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
-#map.mid{--k:.85}#map.far{--k:.7}
-.mk.m4S{width:14px;height:14px;background:var(--c4S);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mD{width:14px;height:14px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:12px;height:12px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(90,70,0,.7)}
+.mk{display:block;position:relative;cursor:pointer;border-radius:50%;box-sizing:border-box;transform:scale(var(--k,1));transition:transform .15s}
+#map.mid{--k:.9}.mk::after{content:'';position:absolute;inset:-8px}#map.far{--k:.78}
+.mk.m4S{width:18px;height:18px;background:var(--c4S);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mD{width:18px;height:18px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mS{width:15px;height:15px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg) scale(var(--k,1));box-shadow:0 0 0 1px rgba(90,70,0,.7)}
 .mk.on{outline:3px solid #25282B;outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .rl1{font-size:16px;font-weight:800}.rl2{font-size:14px;font-weight:700}.rl3{font-size:13px;font-weight:700}.rl3 small{display:block;font-size:11px;font-weight:700;opacity:.85}
 .lf{position:absolute;transform:translate(-50%,-50%)}
-.leaflet-marker-icon .mk.mS{margin:1px}
+.leaflet-marker-icon .mk.mS{margin:1.5px}
 
 .card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px;position:relative}
 .card .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--body)}
@@ -149,7 +149,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
   <select id="reg" aria-label="지역"><option value="">전국</option></select>
  </div>
  <section class="main">
-  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div></div>
+  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div><p class="tip">지도는 두 손가락으로 움직여 주세요. 한 손가락은 화면 스크롤입니다.</p></div>
   <aside class="panel">
    <div id="detail"></div>
    <div class="cnt" id="cnt"></div>
@@ -231,7 +231,7 @@ const visible=()=>S.filter(match);
 
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 let t1=null,hintT=0;
-function hint(){let h=document.getElementById('hint');if(!h){h=document.createElement('div');h.id='hint';h.textContent='지도는 두 손가락으로 움직여 주세요';document.querySelector('.mapwrap').appendChild(h)}h.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),1400)}
+function hint(){}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function markerEl(s){const el=document.createElement('span');el.className='mk m'+TYM[s.t].c+(s.id===st.sel?' on':'');el.dataset.id=s.id;el.title=s.n;el.addEventListener('click',e=>{e.stopPropagation();select(s.id,false)});return el}
 
@@ -240,7 +240,7 @@ function leafletEngine(){
   if(coarse()){let t1=null;$('#map').addEventListener('touchstart',e=>{t1=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$('#map').addEventListener('touchmove',e=>{if(e.touches.length===1&&t1&&Math.abs(e.touches[0].clientY-t1[1])>12)hint()},{passive:true})}
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   const layer=L.layerGroup().addTo(map);
-  const SZ={'4S':14,'딜러':14,'서비스':14};
+  const SZ={'4S':18,'딜러':18,'서비스':18};
   $('#mapsrc').textContent='배경 지도: © OpenStreetMap contributors';
   return{
     set(list){layer.clearLayers();for(const s of list){const w=SZ[s.t];L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:markerEl(s),iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:TYM[s.t].z*1000,keyboard:false}).addTo(layer)}},

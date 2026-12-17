@@ -50,7 +50,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 #map{height:min(72vh,720px);border-radius:6px;background:#FFFFFF;z-index:0}
-#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{filter:contrast(.38) brightness(1.45)}
+#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{filter:url(#fade)}
 .panel{display:flex;flex-direction:column;height:min(72vh,720px)}
 .cnt{font-size:14px;color:var(--body);padding:8px 2px;border-bottom:1px solid var(--line)}
 .list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
@@ -109,6 +109,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fade" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".32" intercept=".68"/><feFuncG type="linear" slope=".32" intercept=".68"/><feFuncB type="linear" slope=".32" intercept=".68"/></feComponentTransfer></filter></svg>
 <header class="top">
  <div class="wrap">
   <div class="hd">
@@ -172,12 +173,12 @@ let S=[],D={},M=null;
 const BL='#1A56C4';
 const tog=fn=>{let on=false;return{show(v){v=!!v;if(v!==on){on=v;fn(v)}}}};
 function regionLayer(P,R){
-  const sido=R.sido.map(p=>P.line(p,2.5,.9)),sgg=R.sgg.map(p=>P.line(p,1.5,.85));
+  const sido=R.sido.map(p=>P.line(p,1.8,.9)),sgg=R.sgg.map(p=>P.line(p,1.1,.85));
   const sidoL=Object.entries(R.labels).map(([n,[a,b]])=>P.label(a,b,esc(n),'rl1'));
   const sggL=R.sggLabels.map(([a,b,n])=>({a,b,h:P.label(a,b,esc(n),'rl2')}));
   const emd={};
   const inB=(a,b,B)=>a>=B[0]&&a<=B[2]&&b>=B[1]&&b<=B[3];
-  const load=g=>emd[g]||(emd[g]=fetch('data/emd/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>({lines:d.lines.map(p=>P.line(p,1,.75)),sgg:(d.sgg||[]).map(p=>P.line(p,1.8,.9)),out:(d.out||[]).map(p=>P.line(p,2.5,.95)),labels:d.labels.map(([a,b,n,s])=>({a,b,h:P.label(a,b,'<small>'+esc(s)+'</small>'+esc(n),'rl3')}))})).catch(()=>({lines:[],labels:[]})));
+  const load=g=>emd[g]||(emd[g]=fetch('data/emd/'+encodeURIComponent(g)+'.json').then(r=>r.json()).then(d=>({lines:d.lines.map(p=>P.line(p,.8,.7)),sgg:(d.sgg||[]).map(p=>P.line(p,1.2,.9)),out:(d.out||[]).map(p=>P.line(p,1.8,.95)),labels:d.labels.map(([a,b,n,s])=>({a,b,h:P.label(a,b,'<small>'+esc(s)+'</small>'+esc(n),'rl3')}))})).catch(()=>({lines:[],labels:[]})));
   let seq=0;
   async function upd(){
     const my=++seq,lv=P.level(),B=P.bounds();

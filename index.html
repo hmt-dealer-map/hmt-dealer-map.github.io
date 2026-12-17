@@ -14,7 +14,7 @@
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Pretendard;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
-:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#0A2D82;--cS:#B39DDB}
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#0A2D82;--cS:#16A34A}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
@@ -50,7 +50,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 #map{height:min(72vh,720px);border-radius:6px;background:#FFFFFF;z-index:0}
-#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{opacity:.34!important}
+#map img[src*="kakaocdn.net/api"],#map .leaflet-tile{filter:contrast(.38) brightness(1.45)}
 .panel{display:flex;flex-direction:column;height:min(72vh,720px)}
 .cnt{font-size:14px;color:var(--body);padding:8px 2px;border-bottom:1px solid var(--line)}
 .list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
@@ -64,13 +64,13 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box}
 .mk.m4S{width:20px;height:20px;background:var(--c4S);border:3px solid var(--c4Sl)}
 .mk.mD{width:15px;height:15px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.mk.mS{width:11px;height:11px;background:var(--cS);border:1.5px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.mk.mS{width:13px;height:13px;background:var(--cS);border:2px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .mk.on{outline:3px solid var(--red);outline-offset:3px}
 .leaflet-div-icon{background:none;border:0}
 .rl{white-space:nowrap;color:#1A4FB5;text-align:center;line-height:1.15;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .rl1{font-size:16px;font-weight:800}.rl2{font-size:14px;font-weight:700}.rl3{font-size:13px;font-weight:700}.rl3 small{display:block;font-size:11px;font-weight:700;opacity:.85}
 .lf{position:absolute;transform:translate(-50%,-50%)}
-.leaflet-marker-icon .mk.mS{margin:2px}
+.leaflet-marker-icon .mk.mS{margin:1px}
 
 .card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px;position:relative}
 .card .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--body)}

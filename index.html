@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야마하 딜러·서비스점 지도</title>
+<meta name="description" content="야마하 공식 딜러점·4S 딜러·서비스점 위치 지도 (매일 자동 확인)">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F2F2F2;--ink:#25282B;--body:#6E6E6E;--line:#D3D3D3;--red:#D71920;--c4S:#FFC20E;--c4Sl:#5C4300;--cD:#0A2D82;--cS:#B39DDB}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{padding:20px 0 14px;border-bottom:1px solid var(--line)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
+.bar{width:96px;height:6px;background:var(--red);margin:10px 0 8px}
+.chk{font-size:15px;color:var(--body)}
+.chk b{color:var(--ink);font-weight:700}
+.logo{flex:none;width:130px;margin:-11px -11px 0 0}.logo img{width:100%;display:block}
+.warn{margin-top:10px;background:#FFF4D6;border:1px solid #E0B43A;border-radius:6px;padding:8px 12px;font-size:14px;display:none}
+.kpis{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-size:15px}
+.kpis span b{font-size:22px;font-weight:800;margin-right:4px}
+@media (max-width:600px){.logo{width:92px;margin:-8px -8px 0 0}.chk{font-size:14px}}
+
+.ctl{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,.6fr);gap:10px;padding:14px 0;align-items:center}
+#q,#reg{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:44px;padding:0 14px;border-radius:32px;border:1px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;gap:7px;font-size:15px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--ink);font-weight:700}
+.chip[aria-pressed=false]{color:var(--body)}.chip[aria-pressed=false] .sw{opacity:.3}
+@media (max-width:860px){.ctl{grid-template-columns:1fr 1fr}.ctl #q,.ctl #reg{grid-column:1/-1}.chips{grid-column:1/-1}.chip{flex:1;justify-content:center;padding:0 8px}}
+
+.sw{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%}
+.sw.s4S{background:var(--c4S);box-shadow:inset 0 0 0 2px var(--c4Sl)}
+.sw.sD{background:var(--cD)}
+.sw.sS{background:var(--cS);border-radius:2px;transform:rotate(45deg) scale(.8)}
+
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+#map{height:min(72vh,720px);border-radius:6px;background:#AAD3DF;z-index:0}
+.panel{display:flex;flex-direction:column;height:min(72vh,720px)}
+.cnt{font-size:14px;color:var(--body);padding:8px 2px;border-bottom:1px solid var(--line)}
+.list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.list button{display:grid;grid-template-columns:16px minmax(0,1fr);gap:1px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 4px;cursor:pointer;align-items:center}
+.list button:hover{background:var(--soft)}
+.list button[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--red)}
+.list .nm{font-weight:700;font-size:16px}.list .sub{grid-column:2;font-size:14px;color:var(--body)}
+.empty{padding:20px 4px;color:var(--body);font-size:15px}
+@media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:58vh;height:58svh}.panel{height:auto}.list{max-height:60vh;max-height:60svh}}
+
+.mk{display:block;cursor:pointer;border-radius:50%;box-sizing:border-box}
+.mk.m4S{width:20px;height:20px;background:var(--c4S);border:3px solid var(--c4Sl)}
+.mk.mD{width:15px;height:15px;background:var(--cD);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.mk.mS{width:11px;height:11px;background:var(--cS);border:1.5px solid #fff;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.mk.on{outline:3px solid var(--red);outline-offset:3px}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-marker-icon .mk.mS{margin:2px}
+
+.card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px;position:relative}
+.card .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--body)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;background:var(--soft);padding:3px 10px;border-radius:32px}
+.card h3{font-size:22px;line-height:1.25;font-weight:800;margin:8px 44px 2px 0}
+.card .where{font-size:14px;color:var(--body)}
+.card dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 10px;margin:12px 0 0;font-size:15px}
+.card dt{color:var(--body)}.card dd{margin:0;overflow-wrap:anywhere}
+.cp{border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:13px;padding:2px 8px;margin-left:6px;cursor:pointer}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.go a{flex:1 1 auto;display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);font-size:15px;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.go a.p{background:var(--cD);border-color:var(--cD);color:#fff}
+
+.sec{padding:36px 0 4px}
+.sec h2{font-size:clamp(22px,3vw,28px);line-height:1.25;font-weight:800}
+.sec .note{color:var(--body);margin-top:6px;max-width:70ch;font-size:15px}
+.bars{margin-top:16px;display:grid;gap:4px}
+.row{display:grid;grid-template-columns:3em minmax(0,1fr) 3.4em;gap:12px;align-items:center;background:none;border:0;padding:5px 0;width:100%;text-align:left;cursor:pointer;border-radius:4px}
+.row:hover{background:var(--soft)}
+.row .rl{font-weight:700;font-size:15px}
+.row .tr{display:flex;height:20px}.row .tr i{display:block;height:100%}.row .tr i+i{margin-left:2px}
+.row .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.row .n small{font-weight:400;color:var(--body);font-size:13px}
+.b4S{background:var(--c4S);box-shadow:inset 0 0 0 1px var(--c4Sl)}.bD{background:var(--cD)}.bS{background:var(--cS)}
+.bkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px;color:var(--body)}
+.bkey span{display:inline-flex;align-items:center;gap:6px}.bkey i{width:14px;height:10px;display:inline-block}
+.log{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.log>li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{font-weight:700;font-variant-numeric:tabular-nums}
+.log .k{font-weight:700;margin-right:8px}
+.log ul{margin:6px 0 0;padding-left:18px}
+.foot{padding:32px 0 calc(40px + env(safe-area-inset-bottom));font-size:13px;color:var(--body);display:grid;gap:4px}
+.foot a{color:var(--body)}
+@media (max-width:600px){.log>li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="hd">
+   <div>
+    <h1>야마하 딜러·서비스점 지도</h1>
+    <div class="bar"></div>
+    <p class="chk" id="chk">불러오는 중…</p>
+   </div>
+   <div class="logo"><img src="logo-red.png" alt="YAMAHA"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="warn" id="warn"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="ctl">
+  <input id="q" type="search" placeholder="점포명·주소·대표자 검색" autocomplete="off" aria-label="검색">
+  <div class="chips" id="chips" role="group" aria-label="유형"></div>
+  <select id="reg" aria-label="지역"><option value="">전국</option></select>
+ </div>
+ <section class="main">
+  <div id="map" role="region" aria-label="점포 위치 지도"></div>
+  <aside class="panel">
+   <div id="detail"></div>
+   <div class="cnt" id="cnt"></div>
+   <ul class="list" id="list"></ul>
+  </aside>
+ </section>
+
+ <section class="sec">
+  <h2 id="regh">지역별 점포 수</h2>
+  <p class="note">막대를 누르면 그 지역으로 지도가 이동합니다.</p>
+  <div class="bkey"><span><i class="b4S"></i>4S 딜러</span><span><i class="bD"></i>딜러점</span><span><i class="bS"></i>서비스점</span></div>
+  <div class="bars" id="bars"></div>
+ </section>
+
+ <section class="sec">
+  <h2>변경 이력</h2>
+  <p class="note">매일 아침 야마하 공식 홈페이지의 딜러/서비스점 목록을 자동으로 확인해, 신규·폐점·정보 변경이 있으면 지도에 반영하고 여기에 기록합니다.</p>
+  <ol class="log" id="log"></ol>
+ </section>
+
+ <footer class="foot">
+  <span>출처: 야마하 공식 딜러/서비스점 찾기 (<a href="https://www.ysk.co.kr/support/find_dealer.php">ysk.co.kr</a>) — 점포 위치는 원본 사이트에 등록된 좌표입니다.</span>
+  <span id="mapsrc"></span>
+ </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=['서울','경기','인천','강원','충북','충남','대전','세종','전북','전남','광주','경북','대구','경남','부산','울산','제주'];
+const TY=[{k:'4S',c:'4S',l:'4S 딜러',z:3},{k:'딜러',c:'D',l:'딜러점',z:2},{k:'서비스',c:'S',l:'서비스점',z:1}];
+const TYM=Object.fromEntries(TY.map(t=>[t.k,t]));
+const st={on:new Set(TY.map(t=>t.k)),q:'',reg:'',sel:null};
+let S=[],D={},M=null;
+const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+const telh=s=>'tel:'+String(s).replace(/[^0-9+]/g,'');
+const ord=s=>REG.indexOf(s.r)*1000+TY.findIndex(t=>t.k===s.t)*100;
+const hasPos=s=>typeof s.lat==='number'&&typeof s.lng==='number';
+
+function match(s){
+  if(!st.on.has(s.t))return false;
+  if(st.q){const q=norm(st.q);if(![s.n,s.a,s.rep,s.sggnm,s.r,s.tel,s.mob].some(v=>norm(v).includes(q)))return false}
+  return true;
+}
+const visible=()=>S.filter(match);
+
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function markerEl(s){const el=document.createElement('span');el.className='mk m'+TYM[s.t].c+(s.id===st.sel?' on':'');el.dataset.id=s.id;el.title=s.n;el.addEventListener('click',e=>{e.stopPropagation();select(s.id,false)});return el}
+
+function leafletEngine(){
+  const map=L.map('map',{zoomControl:true}).setView([36.3,127.8],7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  const layer=L.layerGroup().addTo(map);
+  const SZ={'4S':20,'딜러':15,'서비스':15};
+  $('#mapsrc').textContent='배경 지도: © OpenStreetMap contributors';
+  return{
+    set(list){layer.clearLayers();for(const s of list){const w=SZ[s.t];L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:markerEl(s),iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:TYM[s.t].z*1000,keyboard:false}).addTo(layer)}},
+    focus(s){map.setView([s.lat,s.lng],Math.max(map.getZoom(),15))},
+    fit(list){if(list.length)map.fitBounds(L.latLngBounds(list.map(s=>[s.lat,s.lng])),{padding:[36,36],maxZoom:14})},
+    resize(){map.invalidateSize()}
+  };
+}
+function kakaoEngine(){
+  const K=kakao.maps;
+  const map=new K.Map($('#map'),{center:new K.LatLng(36.3,127.8),level:13});
+  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  let ovs=[];
+  $('#mapsrc').textContent='배경 지도: 카카오맵';
+  return{
+    set(list){ovs.forEach(o=>o.setMap(null));ovs=list.map(s=>{const o=new K.CustomOverlay({position:new K.LatLng(s.lat,s.lng),content:markerEl(s),zIndex:TYM[s.t].z,clickable:true});o.setMap(map);return o})},
+    focus(s){if(map.getLevel()>4)map.setLevel(4);map.panTo(new K.LatLng(s.lat,s.lng))},
+    fit(list){if(!list.length)return;const b=new K.LatLngBounds();list.forEach(s=>b.extend(new K.LatLng(s.lat,s.lng)));map.setBounds(b,36,36,36,36)},
+    resize(){map.relayout()}
+  };
+}
+async function initMap(){
+  const key=(window.MAP_CONFIG||{}).kakaoKey;
+  if(key){
+    try{
+      await loadScript('https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(key));
+      await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),8000);kakao.maps.load(()=>{clearTimeout(t);ok()})});
+      return kakaoEngine();
+    }catch(e){console.warn('카카오맵을 불러오지 못해 OpenStreetMap으로 표시합니다',e);$('#map').innerHTML=''}
+  }
+  return leafletEngine();
+}
+
+function header(){
+  const c=k=>S.filter(s=>s.t===k).length;
+  $('#chk').innerHTML=`마지막 확인 <b>${esc(D.checked||D.asOf||'-')}</b> · 매일 아침 자동 확인`;
+  $('#kpis').innerHTML=[['전체',S.length],['4S 딜러',c('4S')],['딜러점',c('딜러')],['서비스점',c('서비스')]].map(([l,n])=>`<span><b>${n}</b>${esc(l)}</span>`).join('');
+  const t=Date.parse(String(D.checked||'').replace(' ','T')+':00+09:00');
+  if(t&&Date.now()-t>3*864e5){const w=$('#warn');w.textContent='자동 확인이 3일 넘게 멈춰 있습니다. 지도 정보가 최신이 아닐 수 있으니 관리자에게 알려 주세요.';w.style.display='block'}
+}
+function chips(){
+  $('#chips').innerHTML=TY.map(t=>`<button class="chip" data-k="${esc(t.k)}" aria-pressed="${st.on.has(t.k)}"><span class="sw s${t.c}"></span>${esc(t.l)} ${S.filter(s=>s.t===t.k).length}</button>`).join('');
+}
+function regions(){
+  $('#reg').innerHTML='<option value="">전국</option>'+REG.filter(r=>S.some(s=>s.r===r)).map(r=>`<option value="${esc(r)}">${esc(r)} (${S.filter(s=>s.r===r).length})</option>`).join('');
+  $('#reg').value=st.reg;
+}
+function list(){
+  const vis=visible().filter(s=>!st.reg||s.r===st.reg).sort((a,b)=>ord(a)-ord(b)||a.n.localeCompare(b.n,'ko'));
+  $('#cnt').textContent=`${st.reg||'전국'} · ${vis.length}곳`;
+  $('#list').innerHTML=vis.length?vis.map(s=>`<li><button data-id="${s.id}" aria-current="${s.id===st.sel}"><span class="sw s${TYM[s.t].c}"></span><span class="nm">${esc(s.n)}</span><span class="sub">${esc(s.r)} ${esc(s.sggnm)} · ${esc(s.tel||s.mob||'-')}</span></button></li>`).join(''):'<li class="empty">조건에 맞는 점포가 없습니다.</li>';
+}
+function detail(){
+  const s=S.find(x=>x.id===st.sel);
+  if(!s){$('#detail').innerHTML='';return}
+  const t=TYM[s.t],nm=encodeURIComponent(s.n);
+  const ph=(l,v)=>v?`<dt>${l}</dt><dd><a href="${esc(telh(v))}">${esc(v)}</a></dd>`:'';
+  const pos=hasPos(s);
+  $('#detail').innerHTML=`<div class="card"><button class="x" data-close aria-label="닫기">×</button>
+  <span class="tag"><span class="sw s${t.c}"></span>${esc(t.l)}</span>
+  <h3>${esc(s.n)}</h3><p class="where">${esc(s.r)} · ${esc(s.sggnm||'')}</p>
+  <dl><dt>주소</dt><dd>${esc(s.a)}<button class="cp" data-copy>복사</button></dd>
+  ${s.rep?`<dt>대표</dt><dd>${esc(s.rep)}</dd>`:''}${ph('전화',s.tel)}${s.mob&&s.mob!==s.tel?ph('휴대폰',s.mob):''}${s.fax?`<dt>팩스</dt><dd>${esc(s.fax)}</dd>`:''}</dl>
+  <div class="go">${(s.tel||s.mob)?`<a class="p" href="${esc(telh(s.tel||s.mob))}">전화 걸기</a>`:''}${pos?`<a href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">카카오 길찾기</a>`:''}<a href="https://map.naver.com/p/search/${encodeURIComponent(s.a)}">네이버지도</a></div></div>`;
+}
+function bars(){
+  const rows=REG.map(r=>{const a=S.filter(s=>s.r===r);return{r,n:a.length,c:TY.map(t=>a.filter(s=>s.t===t.k).length)}}).filter(x=>x.n).sort((a,b)=>b.n-a.n||REG.indexOf(a.r)-REG.indexOf(b.r));
+  if(!rows.length)return;
+  const mx=rows[0].n,top=rows.slice(0,2);
+  $('#regh').textContent=`${top.map(x=>x.r).join('·')}에 전체의 ${Math.round(top.reduce((a,x)=>a+x.n,0)/S.length*100)}%가 몰려 있습니다`;
+  $('#bars').innerHTML=rows.map(x=>`<button class="row" data-r="${esc(x.r)}"><span class="rl">${esc(x.r)}</span><span class="tr">${x.c.map((v,i)=>v?`<i class="b${TY[i].c}" style="width:${v/mx*100}%" title="${esc(TY[i].l)} ${v}"></i>`:'').join('')}</span><span class="n">${x.n}<small>곳</small></span></button>`).join('');
+}
+function logs(){
+  const L=(D.log||[]).slice(-30).reverse();
+  $('#log').innerHTML=L.map(e=>{
+    const g=(l,a)=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(l)} ${esc(typeof x==='string'?x:(x.n+(x.what?' — '+x.what:'')))}</li>`).join('')}</ul>`:'';
+    return `<li><time>${esc(e.date)}</time><div><span class="k">${esc(e.kind)}</span>${esc(e.note)}${g('신규',e.added)}${g('폐점·삭제',e.removed)}${g('변경',e.changed)}</div></li>`}).join('')||'<li><div>기록 없음</div></li>';
+}
+function points(){if(M)M.set(visible().filter(hasPos))}
+function marks(){document.querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',+e.dataset.id===st.sel))}
+function select(id,zoomTo){
+  st.sel=id;detail();marks();
+  document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.id===id)));
+  const s=S.find(x=>x.id===id);
+  if(zoomTo&&s&&hasPos(s)&&M){M.focus(s);if(matchMedia('(max-width:860px)').matches)$('#map').scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(!zoomTo&&matchMedia('(max-width:860px)').matches)$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function fitRegion(){if(!M)return;const a=S.filter(s=>(!st.reg||s.r===st.reg)&&match(s)&&hasPos(s));M.fit(a.length?a:S.filter(hasPos))}
+function refresh(){chips();list();points()}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;if(st.on.has(k)&&st.on.size>1)st.on.delete(k);else st.on.add(k);refresh()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();refresh()});
+$('#reg').addEventListener('change',e=>{st.reg=e.target.value;list();fitRegion()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)select(+b.dataset.id,true)});
+$('#bars').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;st.reg=b.dataset.r;$('#reg').value=st.reg;list();fitRegion();$('#map').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#detail').addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')){st.sel=null;detail();marks();list();return}
+  const c=e.target.closest('[data-copy]');if(c){const s=S.find(x=>x.id===st.sel);navigator.clipboard?.writeText(s.a).then(()=>{c.textContent='복사됨'},()=>{c.textContent='복사 안 됨'})}
+});
+addEventListener('resize',()=>M&&M.resize());
+
+fetch('data/dealers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async d=>{
+  D=d;S=d.stores||[];
+  header();chips();regions();list();bars();logs();
+  M=await initMap();points();M.fit(S.filter(hasPos));
+}).catch(e=>{$('#chk').textContent='데이터를 불러오지 못했습니다 ('+e.message+'). 잠시 후 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>

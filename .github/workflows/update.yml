@@ -1,0 +1,48 @@
+name: 딜러 목록 확인 및 지도 배포
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 매일 06:17 (한국시간)
+  workflow_dispatch:         # Actions 화면의 "Run workflow" 버튼으로 즉시 실행
+  push:
+    branches: [main]         # 파일을 고치면 지도에 바로 반영
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 원본 사이트 확인·갱신
+        if: github.event_name != 'push'
+        run: python3 scripts/update.py
+
+      - name: 확인 결과 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "dealer-map-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dealers.json
+          git diff --cached --quiet || git commit -m "딜러 목록 확인 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

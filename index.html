@@ -65,13 +65,15 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 #map.zooming svg{opacity:0}
 @media (pointer:coarse){.tip{display:block}}
 @media (pointer:coarse){#map,#map *{touch-action:pan-y!important}}
-@media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:62vh;height:62svh}.panel{height:auto}.list{max-height:none;overflow:visible}
- body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+@media (max-width:860px){.main{grid-template-columns:1fr;gap:12px}#map{height:max(280px,48vh);height:max(280px,48svh)}.panel{height:auto;display:contents}#detail{order:-1}#detail:empty{display:none}.list{max-height:none;overflow:visible}
  .top{padding:12px 0 10px}.bar{display:none}.kpis{margin-top:6px}
- .mnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
- .mnav button{height:58px;border:0;background:none;font-size:16px;font-weight:700;color:var(--body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
- .mnav button small{font-size:12px;font-weight:400}
- .mnav button[aria-current=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .mnav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+ .mnav button{height:56px;border:1.5px solid #E7B9BB;border-radius:10px;background:#FDF1F1;font-size:15px;font-weight:800;color:#A3141A;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent}
+ .mnav button svg{width:20px;height:20px;flex:none}
+ .mnav button small{font-size:11px;font-weight:600}
+ .mnav button:active{transform:translateY(1px)}
+ .mnav button[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 6px rgba(215,25,32,.35)}
  body[data-view=map] .cnt,body[data-view=map] .list{display:none}
  body[data-view=list] #map,body[data-view=list] #detail{display:none}
  body[data-view=stats] .ctl,body[data-view=stats] .main{display:none}
@@ -177,7 +179,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
   <span>만든이: 박*홍</span>
  </footer>
 </main>
-<nav class="mnav" aria-label="화면 전환"><button data-v="map" aria-current="true">지도</button><button data-v="list">목록<small id="ncnt"></small></button><button data-v="stats">지역별·변경이력</button></nav>
+<nav class="mnav" aria-label="화면 전환"><button data-v="list" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg><span>목록 <small id="ncnt"></small></span></button><button data-v="map" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>지도</span></button><button data-v="stats" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>지역별·변경이력</span></button></nav>
 
 <script src="config.js"></script>
 <script src="lib/leaflet.js"></script>
@@ -294,6 +296,13 @@ function kakaoEngine(){
 }
 async function initMap(){
   const key=(window.MAP_CONFIG||{}).kakaoKey;
+  if(coarse()){
+    // 한 손가락: 지도 라이브러리가 화면 스크롤을 막지 못하게(터치 리스너를 passive로) → 페이지가 그대로 스크롤됨
+    const ael=EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener=function(t,f,o){if(t==='touchstart'||t==='touchmove'){o=(o&&typeof o==='object')?Object.assign({},o,{passive:true}):{capture:!!o,passive:true}}return ael.call(this,t,f,o)};
+    // 두 손가락: 지도 이동·확대만 하고 화면은 움직이지 않게
+    ael.call($('#map'),'touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  }
   if(key){
     try{
       await loadScript('https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(key));
@@ -357,7 +366,7 @@ function select(id,zoomTo){
   st.sel=id;detail();marks();
   document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.id===id)));
   const s=S.find(x=>x.id===id);
-  if(zoomTo&&s&&hasPos(s)&&M){if(mob()){setView('map');setTimeout(()=>{M.resize();M.focus(s)},60)}else M.focus(s)}
+  if(zoomTo&&s&&hasPos(s)&&M){if(mob()){setView('map');setTimeout(()=>{M.resize();M.focus(s);$('#detail').scrollIntoView({block:'start'})},60)}else M.focus(s)}
   else if(!zoomTo&&matchMedia('(max-width:860px)').matches)$('#detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function fitRegion(){if(!M)return;const a=S.filter(s=>(!st.reg||s.r===st.reg)&&match(s)&&hasPos(s));M.fit(a.length?a:S.filter(hasPos))}

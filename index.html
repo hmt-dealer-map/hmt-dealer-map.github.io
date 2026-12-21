@@ -58,6 +58,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 #map{height:min(72vh,720px);border-radius:6px;background:#FFFFFF;z-index:0}
 #map img[src*="kakaocdn.net/api"],#map .leaflet-tile{filter:url(#fade)}
+#map.raw img[src*="kakaocdn.net/api"],#map.raw .leaflet-tile{filter:none}
 .panel{display:flex;flex-direction:column;height:min(72vh,720px)}
 .cnt{font-size:14px;color:var(--body);padding:8px 2px;border-bottom:1px solid var(--line)}
 .list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
@@ -165,7 +166,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
   <select id="reg" aria-label="지역"><option value="">전국</option></select>
  </div>
  <section class="main">
-  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div><button id="btog" type="button" aria-pressed="true" title="시도·시군구·읍면동 경계선과 지역 이름 보이기/숨기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>경계선</span><b></b></button><p class="tip">지도 이동·확대는 두 손가락, 한 손가락은 화면 스크롤</p></div>
+  <div class="mapwrap"><div id="map" role="region" aria-label="점포 위치 지도"></div><button id="btog" type="button" aria-pressed="true" title="경계선·지역 이름·흐린 바탕 켜기/끄기 (끄면 원래 카카오맵)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>경계선</span><b></b></button><p class="tip">지도 이동·확대는 두 손가락, 한 손가락은 화면 스크롤</p></div>
   <aside class="panel">
    <div id="detail"></div>
    <div class="cnt" id="cnt"></div>
@@ -236,7 +237,7 @@ function regionLayer(P,R){
   }
   P.onIdle(upd);upd();regionUpd=upd;
 }
-function setBorders(v){BON=v;try{localStorage.setItem('dm-borders',v?'on':'off')}catch(e){}$('#btog').setAttribute('aria-pressed',String(v));regionUpd()}
+function setBorders(v){BON=v;try{localStorage.setItem('dm-borders',v?'on':'off')}catch(e){}$('#btog').setAttribute('aria-pressed',String(v));$('#map').classList.toggle('raw',!v);regionUpd()}
 const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const telh=s=>'tel:'+String(s).replace(/[^0-9+]/g,'');
 const ord=s=>REG.indexOf(s.r)*1000+TY.findIndex(t=>t.k===s.t)*100;
@@ -402,7 +403,7 @@ $('#detail').addEventListener('click',e=>{
   const c=e.target.closest('[data-copy]');if(c){const s=S.find(x=>x.id===st.sel);navigator.clipboard?.writeText(s.a).then(()=>{c.textContent='복사됨'},()=>{c.textContent='복사 안 됨'})}
 });
 addEventListener('resize',()=>M&&M.resize());
-$('#btog').setAttribute('aria-pressed',String(BON));$('#btog').addEventListener('click',()=>setBorders(!BON));
+$('#btog').setAttribute('aria-pressed',String(BON));$('#map').classList.toggle('raw',!BON);$('#btog').addEventListener('click',()=>setBorders(!BON));
 
 fetch('data/dealers.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async d=>{
   D=d;S=d.stores||[];

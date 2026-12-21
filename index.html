@@ -69,7 +69,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 .empty{padding:20px 4px;color:var(--body);font-size:15px}
 .mnav{display:none}
 .mapwrap{position:relative}
-#btog{position:absolute;top:8px;right:8px;z-index:10;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:1px solid #BFC4C9;border-radius:17px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#btog{position:absolute;top:8px;left:8px;z-index:10;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:1px solid #BFC4C9;border-radius:17px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 #btog svg{width:16px;height:16px;color:#1A4FB5}
 #btog b{font-size:12px;color:#fff;background:#1A4FB5;border-radius:9px;padding:1px 6px}
 #btog b::after{content:'켜짐'}
@@ -88,7 +88,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
  .mnav button:active{transform:translateY(1px)}
  .mnav button[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 6px rgba(215,25,32,.35)}
  body[data-view=map] .cnt,body[data-view=map] .list{display:none}
- body[data-view=list] #map,body[data-view=list] #detail{display:none}
+ body[data-view=list] .mapwrap,body[data-view=list] #detail{display:none}
  body[data-view=stats] .ctl,body[data-view=stats] .main{display:none}
  body:not([data-view=stats]) .sec{display:none}
  body[data-view=stats] .sec:first-of-type{padding-top:16px}
@@ -257,7 +257,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function markerEl(s){const el=document.createElement('span');el.className='mk m'+TYM[s.t].c+(s.id===st.sel?' on':'');el.dataset.id=s.id;el.title=s.n;el.addEventListener('click',e=>{e.stopPropagation();select(s.id,false)});return el}
 
 function leafletEngine(){
-  const map=L.map('map',{zoomControl:true,dragging:!coarse()}).setView([36.3,127.8],7);
+  const map=L.map('map',{zoomControl:false,dragging:!coarse()}).setView([36.3,127.8],7);L.control.zoom({position:'topright'}).addTo(map);
   if(coarse()){let t1=null;$('#map').addEventListener('touchstart',e=>{t1=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$('#map').addEventListener('touchmove',e=>{if(e.touches.length===1&&t1&&Math.abs(e.touches[0].clientY-t1[1])>12)hint()},{passive:true})}
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   const layer=L.layerGroup().addTo(map);

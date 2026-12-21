@@ -21,6 +21,7 @@ SRC = "https://www.ysk.co.kr/support/find_dealer.php"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "dealers.json"
 SGG = ROOT / "data" / "sgg.geojson"
+MANUAL = ROOT / "data" / "manual.json"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 TYPE = {"1": "4S", "2": "딜러", "3": "서비스"}
@@ -119,6 +120,41 @@ def parse(html):
     return out
 
 
+def nkey(s):
+    """점포명 비교용: 공백·기호 제거"""
+    return re.sub(r"[\s()·.,\-_]", "", s or "")
+
+
+def rkey(a):
+    """주소 비교용: '달구벌대로627길 13-13' → '달구벌대로627길13-13'"""
+    m = re.search(r"(\S+(?:로|길))\s*(\d+(?:-\d+)?)", a or "")
+    return (m.group(1) + m.group(2)) if m else ""
+
+
+def same_store(a, b):
+    if a.get("r") and b.get("r") and a["r"] != b["r"]:
+        return False
+    return (nkey(a["n"]) and nkey(a["n"]) == nkey(b["n"])) or (rkey(a["a"]) and rkey(a["a"]) == rkey(b["a"]))
+
+
+def load_manual(home):
+    """data/manual.json 의 점포 중 홈페이지에 아직 없는 것만 돌려준다."""
+    if not MANUAL.exists():
+        return [], []
+    out, done = [], []
+    for m in json.loads(MANUAL.read_text(encoding="utf-8")).get("stores", []):
+        s = {k: m.get(k, "") for k in ("id", "t", "n", "rep", "a", "tel", "fax", "mob")}
+        s["id"] = int(s["id"])
+        s["r"] = m.get("r") or REG.get((s["a"].split() or [""])[0], (s["a"] or "")[:2])
+        s["lat"], s["lng"] = num(m.get("lat")), num(m.get("lng"))
+        s["m"] = 1
+        if any(same_store(s, h) for h in home):
+            done.append(s["n"])
+        else:
+            out.append(s)
+    return out, done
+
+
 def load_sgg():
     feats = json.loads(SGG.read_text(encoding="utf-8"))["features"]
     out = []
@@ -162,14 +198,26 @@ def main():
     prev = old.get("stores", [])
     if not new:
         raise SystemExit("점포를 하나도 읽지 못했습니다 — 원본 사이트 구조가 바뀌었는지 확인이 필요합니다. 기존 데이터는 그대로 둡니다.")
-    if prev and len(new) < len(prev) * 0.7:
+    if prev and len(new) < len([s for s in prev if not s.get("m")]) * 0.7:
         raise SystemExit(f"점포 수가 {len(prev)} → {len(new)}로 크게 줄었습니다. 오류일 수 있어 저장하지 않습니다. 원본 사이트를 직접 확인하세요.")
 
+    manual, done = load_manual(new)
+    new += manual
+    if done:
+        print("직접 추가했던 점포가 홈페이지에 올라와 홈페이지 정보로 대체:", ", ".join(done), "→ data/manual.json 에서 지워도 됩니다")
     by_id = {s["id"]: s for s in prev}
+    prev_manual = [s for s in prev if s.get("m")]
+
+    def old_of(s):
+        o = by_id.get(s["id"]) or by_key.get((s["n"], s["a"]))
+        if not o and not s.get("m"):  # 직접 추가했던 점포가 홈페이지에 올라온 경우 같은 점포로 본다
+            o = next((p for p in prev_manual if same_store(p, s)), None)
+        return o
+
     by_key = {(s["n"], s["a"]): s for s in prev}
     sggs = None
     for s in new:
-        o = by_id.get(s["id"]) or by_key.get((s["n"], s["a"]))
+        o = old_of(s)
         if s["lat"] is None and o:  # 좌표가 빠지면 직전 값 유지
             s["lat"], s["lng"] = o.get("lat"), o.get("lng")
         if o and o.get("lat") == s["lat"] and o.get("lng") == s["lng"] and o.get("sgg"):
@@ -182,14 +230,16 @@ def main():
 
     seen, added, changed = set(), [], []
     for s in new:
-        o = by_id.get(s["id"]) or by_key.get((s["n"], s["a"]))
+        o = old_of(s)
         if not o:
-            added.append(f"{s['n']} ({s['r']}, {'서비스점' if s['t'] == '서비스' else s['t'] if s['t'] == '4S' else '딜러점'})")
+            added.append(f"{s['n']} ({s['r']}, {'서비스점' if s['t'] == '서비스' else s['t'] if s['t'] == '4S' else '딜러점'})" + (" — 직접 추가(홈페이지 반영 전)" if s.get("m") else ""))
             continue
         seen.add(o["id"])
         what = [LABEL[k] for k in ("t", "n", "rep", "a", "tel", "fax", "mob") if (o.get(k) or "") != (s.get(k) or "")]
         if o.get("lat") is not None and s["lat"] is not None and (abs(o["lat"] - s["lat"]) > 0.0003 or abs(o["lng"] - s["lng"]) > 0.0003):
             what.append(LABEL["pos"])
+        if o.get("m") and not s.get("m"):
+            what.insert(0, "홈페이지 반영")
         if what:
             label = s["n"] if o["n"] == s["n"] else f"{o['n']} → {s['n']}"
             changed.append({"n": label, "what": "·".join(what) + " 변경"})

@@ -95,6 +95,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
 .card{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:10px;position:relative}
 .card .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--body)}
+.tag.pre{background:#FFF4D6;color:#7A5A00;margin-left:6px;font-size:13px}.pre-s{color:#7A5A00;font-weight:700}
 .tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;background:var(--soft);padding:3px 10px;border-radius:32px}
 .card h3{font-size:22px;line-height:1.25;font-weight:800;margin:8px 44px 2px 0}
 .card .where{font-size:14px;color:var(--body)}
@@ -175,6 +176,7 @@ h1{font-size:clamp(26px,4.4vw,42px);line-height:1.1;font-weight:800}
 
  <footer class="foot">
   <span>출처: 야마하 공식 딜러/서비스점 찾기 (<a href="https://www.ysk.co.kr/support/find_dealer.php">ysk.co.kr</a>) — 점포 위치는 원본 사이트에 등록된 좌표입니다.</span>
+  <span>‘홈페이지 반영 전’ 표시는 공식 홈페이지에 아직 올라오지 않아 직접 추가한 점포입니다.</span>
   <span id="mapsrc"></span>
   <span>만든이: 박*홍</span>
  </footer>
@@ -330,7 +332,7 @@ function regions(){
 function list(){
   const vis=visible().filter(s=>!st.reg||s.r===st.reg).sort((a,b)=>ord(a)-ord(b)||a.n.localeCompare(b.n,'ko'));
   $('#cnt').textContent=`${st.reg||'전국'} · ${vis.length}곳`;const nc=document.getElementById('ncnt');if(nc)nc.textContent=vis.length+'곳';
-  $('#list').innerHTML=vis.length?vis.map(s=>`<li><button data-id="${s.id}" aria-current="${s.id===st.sel}"><span class="sw s${TYM[s.t].c}"></span><span class="nm">${esc(s.n)}</span><span class="sub">${esc(s.r)} ${esc(s.sggnm)} · ${esc(s.tel||s.mob||'-')}</span></button></li>`).join(''):'<li class="empty">조건에 맞는 점포가 없습니다.</li>';
+  $('#list').innerHTML=vis.length?vis.map(s=>`<li><button data-id="${s.id}" aria-current="${s.id===st.sel}"><span class="sw s${TYM[s.t].c}"></span><span class="nm">${esc(s.n)}</span><span class="sub">${esc(s.r)} ${esc(s.sggnm)} · ${esc(s.tel||s.mob||'-')}${s.m?' · <span class="pre-s">홈페이지 반영 전</span>':''}</span></button></li>`).join(''):'<li class="empty">조건에 맞는 점포가 없습니다.</li>';
 }
 function detail(){
   const s=S.find(x=>x.id===st.sel);
@@ -339,7 +341,7 @@ function detail(){
   const ph=(l,v)=>v?`<dt>${l}</dt><dd><a href="${esc(telh(v))}">${esc(v)}</a></dd>`:'';
   const pos=hasPos(s);
   $('#detail').innerHTML=`<div class="card"><button class="x" data-close aria-label="닫기">×</button>
-  <span class="tag"><span class="sw s${t.c}"></span>${esc(t.l)}</span>
+  <span class="tag"><span class="sw s${t.c}"></span>${esc(t.l)}</span>${s.m?'<span class="tag pre" title="야마하 홈페이지에 아직 올라오지 않아 직접 추가한 점포입니다">홈페이지 반영 전</span>':''}
   <h3>${esc(s.n)}</h3><p class="where">${esc(s.r)} · ${esc(s.sggnm||'')}</p>
   <dl><dt>주소</dt><dd>${esc(s.a)}<button class="cp" data-copy>복사</button></dd>
   ${s.rep?`<dt>대표</dt><dd>${esc(s.rep)}</dd>`:''}${ph('전화',s.tel)}${s.mob&&s.mob!==s.tel?ph('휴대폰',s.mob):''}${s.fax?`<dt>팩스</dt><dd>${esc(s.fax)}</dd>`:''}</dl>
